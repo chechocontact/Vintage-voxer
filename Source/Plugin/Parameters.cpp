@@ -93,7 +93,7 @@ namespace vv::parameters
 
         // StutterVox
         addChoice (layout, param::svRepeats, "Stutter Repeats", param::svRepeatsChoices, 1);
-        addChoice (layout, param::svRate, "Stutter Rate", param::svRateChoices, 0);
+        addChoice (layout, param::svRate, "Stutter Rate", param::svRateChoices, (int) StutterRate::sixteenth);
         addPercent (layout, param::svGate, "Stutter Gate", 0.85f, 0.25f);
         addChoice (layout, param::svShape, "Stutter Shape", param::svShapeChoices, 0);
         addPercent (layout, param::svPan, "Stutter Pan", 0.0f);

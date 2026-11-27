@@ -31,7 +31,8 @@ namespace vv::ui
 
         void addGroup (const juce::String& title);
         void addKnob (const char* parameterId, const juce::String& caption);
-        void addChoice (const char* parameterId, const juce::String& caption);
+        // columns > 1 lays the options out as a grid; such a selector takes `columns` cells of width.
+        void addChoice (const char* parameterId, const juce::String& caption, int columns = 1);
         void addToggle (const char* parameterId, const juce::String& caption);
 
         void paint (juce::Graphics&) override;
@@ -44,16 +45,24 @@ namespace vv::ui
         juce::Rectangle<int> getReservedArea() const;
 
     private:
+        struct Cell
+        {
+            juce::Component* component = nullptr;
+            int span = 1; // width in cell widths
+        };
+
         struct Group
         {
             juce::String title;
-            std::vector<juce::Component*> cells;
+            std::vector<Cell> cells;
+            int widthInCells = 0; // sum of the spans of its cells
         };
 
-        void addCell (std::unique_ptr<juce::Component> cell);
+        void addCell (std::unique_ptr<juce::Component> cell, int span = 1);
         int getCellWidth() const noexcept { return juce::jmax (64, config.knobDiameter + 10); }
         int getCellHeight() const noexcept { return config.knobDiameter + 30; }
         juce::Rectangle<int> getBodyArea() const;
+        int getGroupWidth (const Group& group) const noexcept { return group.widthInCells * getCellWidth() + 2 * groupPadding; }
         std::vector<juce::Rectangle<int>> computeGroupBounds() const;
 
         static constexpr int groupPadding = 8;

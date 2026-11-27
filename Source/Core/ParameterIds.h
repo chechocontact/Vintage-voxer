@@ -35,7 +35,7 @@ namespace vv::param
     inline constexpr const char* bvLengthChoices[] = { "1/4 Bar", "1/2 Bar", "1 Bar" };
     inline constexpr const char* bvTremoloChoices[] = { "Off", "1/8", "1/16", "1/32" };
     inline constexpr const char* svRepeatsChoices[] = { "2", "4", "8" };
-    inline constexpr const char* svRateChoices[] = { "1/16", "1/8" };
+    inline constexpr const char* svRateChoices[] = { "1/4", "1/4T", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T" };
     inline constexpr const char* svShapeChoices[] = { "Off", "Fade In", "Fade Out" };
     inline constexpr const char* svEffectChoices[] = { "None", "Phone", "Chorus", "Backverb" };
 

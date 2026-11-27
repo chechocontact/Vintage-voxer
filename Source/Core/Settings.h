@@ -58,7 +58,16 @@ namespace vv
     // ---- StutterVox -----------------------------------------------------------------
 
     enum class StutterRepeats : int { two, four, eight };
-    enum class StutterRate : int { sixteenth, eighth };
+    // Straight and triplet values interleaved, so the 2-column selector shows
+    // straight on the left and triplets on the right.
+    enum class StutterRate : int
+    {
+        quarter, quarterTriplet,
+        eighth, eighthTriplet,
+        sixteenth, sixteenthTriplet,
+        thirtySecond, thirtySecondTriplet
+    };
+    inline constexpr int numStutterRates = 8;
     enum class StutterShape : int { off, fadeIn, fadeOut };
     enum class StutterEffect : int { none, phone, chorus, backverb };
 
@@ -83,8 +92,12 @@ namespace vv
         return r == StutterRepeats::two ? 2 : (r == StutterRepeats::eight ? 8 : 4);
     }
 
+    // Length of one step as a fraction of a 4/4 bar. A triplet note is 2/3 of the straight one.
     inline double stutterFractionOfBar (StutterRate r) noexcept
     {
-        return r == StutterRate::eighth ? 1.0 / 8.0 : 1.0 / 16.0;
+        constexpr double straight[] = { 1.0 / 4.0, 1.0 / 8.0, 1.0 / 16.0, 1.0 / 32.0 };
+        const int index = (int) r;
+        const double base = straight[(index / 2) % 4];
+        return (index % 2 == 1) ? base * 2.0 / 3.0 : base;
     }
 }

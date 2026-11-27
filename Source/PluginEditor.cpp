@@ -99,7 +99,7 @@ public:
             config.section.title = "Backverb";
             config.section.mixId = id::bvOutput;
             config.section.mixCaption = "Output";
-            config.section.knobDiameter = 64;
+            config.section.knobDiameter = 60;
             config.switchId = id::bvWithDry;
             config.switchText = "+ DRY";
             config.resultCaption = "SWELL";
@@ -125,7 +125,7 @@ public:
             config.section.title = "StutterVox";
             config.section.mixId = id::svOutput;
             config.section.mixCaption = "Output";
-            config.section.knobDiameter = 64;
+            config.section.knobDiameter = 60;
             config.switchId = id::svWithWord;
             config.switchText = "+ WORD";
             config.resultCaption = "STUTTER";
@@ -134,7 +134,7 @@ public:
         }
         stutter->addGroup ("Stutter");
         stutter->addChoice (id::svRepeats, "Repeats");
-        stutter->addChoice (id::svRate, "Rate");
+        stutter->addChoice (id::svRate, "Rate", 2);
         stutter->addKnob (id::svGate, "Gate");
         stutter->addGroup ("Shape");
         stutter->addChoice (id::svShape, "Fade");

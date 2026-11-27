@@ -98,6 +98,27 @@ namespace
         CHECK (tempo::sanitiseBpm (std::nan ("")) == tempo::defaultBpm);
         CHECK (tempo::sanitiseBpm (1000.0) == tempo::maxBpm);
 
+        // Stutter rates: straight values and their triplets (2/3 of the straight value).
+        CHECK (numStutterRates == 8);
+        CHECK (stutterFractionOfBar (StutterRate::quarter) == 0.25);
+        CHECK (stutterFractionOfBar (StutterRate::eighth) == 0.125);
+        CHECK (stutterFractionOfBar (StutterRate::sixteenth) == 1.0 / 16.0);
+        CHECK (stutterFractionOfBar (StutterRate::thirtySecond) == 1.0 / 32.0);
+        for (int i = 0; i < numStutterRates; i += 2)
+        {
+            const auto straight = stutterFractionOfBar ((StutterRate) i);
+            const auto triplet = stutterFractionOfBar ((StutterRate) (i + 1));
+            CHECK (std::abs (triplet - straight * 2.0 / 3.0) < 1e-12);
+            // three triplet notes fit exactly in two straight ones
+            CHECK (std::abs (3.0 * triplet - 2.0 * straight) < 1e-12);
+            // each rate is half the previous straight one
+            if (i > 0)
+                CHECK (std::abs (straight - stutterFractionOfBar ((StutterRate) (i - 2)) / 2.0) < 1e-12);
+        }
+        // 120 BPM, 48 kHz: a 1/8 triplet is 1/12 of a 2 s bar = 8000 samples; a quarter is 24000.
+        CHECK (tempo::noteSamples (120.0, stutterFractionOfBar (StutterRate::eighthTriplet), sr) == 8000);
+        CHECK (tempo::noteSamples (120.0, stutterFractionOfBar (StutterRate::quarter), sr) == 24000);
+
         BackverbSettings s;
         s.length = SwellLength::oneBar;
         CHECK (swellBars (s) == 1.0);
@@ -360,8 +381,9 @@ namespace
 
         for (auto repeats : { StutterRepeats::two, StutterRepeats::four, StutterRepeats::eight })
         {
-            for (auto rate : { StutterRate::sixteenth, StutterRate::eighth })
+            for (int rateIndex = 0; rateIndex < numStutterRates; ++rateIndex)
             {
+                const auto rate = (StutterRate) rateIndex;
                 StutterSettings s;
                 s.repeats = repeats;
                 s.rate = rate;
@@ -385,6 +407,35 @@ namespace
             for (int r = 0; r < 4; ++r)
                 CHECK (std::abs (clip.channel[0][(std::size_t) (r * step16 + probe)]
                                  - vocal.channel[0][(std::size_t) (words[0].start + probe)]) < 1e-6f);
+        }
+
+        // Triplets: the repeats sit on the triplet grid (1/8T = 8000 samples here).
+        {
+            StutterSettings s;
+            s.withWord = false;
+            s.gate = 1.0f;
+            s.rate = StutterRate::eighthTriplet;
+            const auto clip = stutter::render (vocal, words, s, bpm);
+            CHECK (clip.getNumSamples() == 4 * 8000);
+            for (int r = 0; r < 4; ++r)
+                CHECK (std::abs (clip.channel[0][(std::size_t) (r * 8000 + 3000)]
+                                 - vocal.channel[0][(std::size_t) (words[0].start + 3000)]) < 1e-6f);
+        }
+
+        // Quarter notes: a short word leaves a gap before the next repeat.
+        {
+            StutterSettings s;
+            s.withWord = false;
+            s.gate = 1.0f;
+            s.rate = StutterRate::quarter;
+            const auto clip = stutter::render (vocal, words, s, bpm);
+            CHECK (clip.getNumSamples() == 4 * 24000);
+            CHECK (words[0].length() < 24000);
+            for (int r = 0; r < 4; ++r)
+            {
+                CHECK (rms (clip, r * 24000 + 100, r * 24000 + 2000) > 0.02f);
+                CHECK (rms (clip, r * 24000 + words[0].length() + 200, (r + 1) * 24000) < 1e-6f);
+            }
         }
 
         // Gate: the end of each step is silent.

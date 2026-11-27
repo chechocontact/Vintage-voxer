@@ -28,10 +28,11 @@ namespace vv::ui
         groups.push_back ({ title, {} });
     }
 
-    void ModuleSection::addCell (std::unique_ptr<juce::Component> cell)
+    void ModuleSection::addCell (std::unique_ptr<juce::Component> cell, int span)
     {
         jassert (! groups.empty());
-        groups.back().cells.push_back (cell.get());
+        groups.back().cells.push_back ({ cell.get(), span });
+        groups.back().widthInCells += span;
         addAndMakeVisible (*cell);
         cells.push_back (std::move (cell));
     }
@@ -41,9 +42,9 @@ namespace vv::ui
         addCell (std::make_unique<ParamKnob> (apvts, id, caption));
     }
 
-    void ModuleSection::addChoice (const char* id, const juce::String& caption)
+    void ModuleSection::addChoice (const char* id, const juce::String& caption, int columns)
     {
-        addCell (std::make_unique<ChoiceSelector> (apvts, id, caption));
+        addCell (std::make_unique<ChoiceSelector> (apvts, id, caption, columns), columns);
     }
 
     void ModuleSection::addToggle (const char* id, const juce::String& caption)
@@ -73,7 +74,7 @@ namespace vv::ui
     {
         int total = 0;
         for (auto& group : groups)
-            total += (int) group.cells.size() * getCellWidth() + 2 * groupPadding;
+            total += getGroupWidth (group);
 
         return total + 8 * juce::jmax (0, (int) groups.size() - 1);
     }
@@ -88,14 +89,14 @@ namespace vv::ui
 
         int widthSum = 0;
         for (auto& group : groups)
-            widthSum += (int) group.cells.size() * getCellWidth() + 2 * groupPadding;
+            widthSum += getGroupWidth (group);
 
         const int gap = juce::jlimit (8, 40, (body.getWidth() - widthSum) / (count + 1));
         int x = body.getX() + (body.getWidth() - (widthSum + gap * (count - 1))) / 2;
 
         for (auto& group : groups)
         {
-            const int w = (int) group.cells.size() * getCellWidth() + 2 * groupPadding;
+            const int w = getGroupWidth (group);
             result.push_back ({ x, body.getY(), w, body.getHeight() });
             x += w + gap;
         }
@@ -118,8 +119,14 @@ namespace vv::ui
             const auto inner = box.withTrimmedTop (groupTitleHeight).reduced (groupPadding, 0);
             const int y = inner.getY() + juce::jmax (0, (inner.getHeight() - getCellHeight()) / 2);
 
-            for (size_t c = 0; c < groups[g].cells.size(); ++c)
-                groups[g].cells[c]->setBounds (inner.getX() + (int) c * getCellWidth(), y, getCellWidth(), getCellHeight());
+            // A grid selector is wider than a knob: it takes `span` cell widths.
+            int x = inner.getX();
+            for (const auto& cell : groups[g].cells)
+            {
+                const int cellWidth = cell.span * getCellWidth();
+                cell.component->setBounds (x, y, cellWidth, getCellHeight());
+                x += cellWidth;
+            }
         }
     }
 

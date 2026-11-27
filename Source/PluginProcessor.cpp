@@ -413,8 +413,8 @@ juce::File VintageVoxerAudioProcessor::exportResult (Section s)
     }
     else
     {
-        name << "StutterVox " << vv::repeatCount (lastStutter.repeats) << "x"
-             << (lastStutter.rate == vv::StutterRate::eighth ? " 1-8" : " 1-16");
+        name << "StutterVox " << vv::repeatCount (lastStutter.repeats) << "x "
+             << juce::String (id::svRateChoices[(int) lastStutter.rate]).replaceCharacter ('/', '-');
     }
 
     name << " " << juce::roundToInt (clip->bpm) << "bpm " << juce::Time::getCurrentTime().formatted ("%H%M%S");

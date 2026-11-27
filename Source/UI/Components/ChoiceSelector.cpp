@@ -4,9 +4,12 @@
 
 namespace vv::ui
 {
-    ChoiceSelector::ChoiceSelector (juce::AudioProcessorValueTreeState& state, const char* parameterId, juce::String captionText)
-        : parameter (state.getParameter (parameterId)), caption (std::move (captionText))
+    ChoiceSelector::ChoiceSelector (juce::AudioProcessorValueTreeState& state, const char* parameterId, juce::String captionText,
+                                    int numColumns)
+        : parameter (state.getParameter (parameterId)), caption (std::move (captionText)), columns (juce::jmax (1, numColumns))
     {
+        setTitle (caption);
+
         if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (parameter))
             options = choice->choices;
 
@@ -21,15 +24,16 @@ namespace vv::ui
     juce::Rectangle<int> ChoiceSelector::getOptionsArea() const
     {
         const int height = juce::jmax (1, getHeight() - textHeight);
-        return juce::Rectangle<int> (getWidth() - 8, juce::jmin (height, 22 * juce::jmax (1, options.size())))
+        return juce::Rectangle<int> (getWidth() - 8, juce::jmin (height, 22 * getNumRows()))
                    .withCentre ({ getWidth() / 2, height / 2 });
     }
 
     void ChoiceSelector::paint (juce::Graphics& g)
     {
         const auto area = getOptionsArea().toFloat();
-        const int count = juce::jmax (1, options.size());
-        const float rowHeight = area.getHeight() / (float) count;
+        const int rows = getNumRows();
+        const float rowHeight = area.getHeight() / (float) rows;
+        const float columnWidth = area.getWidth() / (float) columns;
 
         g.setColour (colour::recess);
         g.fillRoundedRectangle (area, 4.0f);
@@ -38,8 +42,9 @@ namespace vv::ui
 
         for (int i = 0; i < options.size(); ++i)
         {
-            auto row = juce::Rectangle<float> (area.getX() + 2.0f, area.getY() + rowHeight * (float) i + 1.0f,
-                                               area.getWidth() - 4.0f, rowHeight - 2.0f);
+            auto row = juce::Rectangle<float> (area.getX() + columnWidth * (float) (i % columns) + 2.0f,
+                                               area.getY() + rowHeight * (float) (i / columns) + 1.0f,
+                                               columnWidth - 4.0f, rowHeight - 2.0f);
             const bool on = i == selected;
 
             if (on)
@@ -73,7 +78,11 @@ namespace vv::ui
         if (options.isEmpty() || ! area.contains (e.getPosition()))
             return;
 
-        const int index = juce::jlimit (0, options.size() - 1, (e.y - area.getY()) * options.size() / juce::jmax (1, area.getHeight()));
-        attachment->setValueAsCompleteGesture ((float) index);
+        const int row = juce::jlimit (0, getNumRows() - 1, (e.y - area.getY()) * getNumRows() / juce::jmax (1, area.getHeight()));
+        const int column = juce::jlimit (0, columns - 1, (e.x - area.getX()) * columns / juce::jmax (1, area.getWidth()));
+        const int index = row * columns + column;
+
+        if (index < options.size())
+            attachment->setValueAsCompleteGesture ((float) index);
     }
 }

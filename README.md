@@ -19,7 +19,7 @@ Cada sección tiene su propia captura, su propio render y su propia escucha prev
 
 | Parte | Estado |
 |---|---|
-| Núcleo de audio sin JUCE (captura, reverb inverso, palabras, stutter, efectos, escucha previa, WAV) | **Implementado y probado en Linux** (`CoreTests`: 204 comprobaciones, con ASan/UBSan) |
+| Núcleo de audio sin JUCE (captura, reverb inverso, palabras, stutter, efectos, escucha previa, WAV) | **Implementado y probado en Linux** (`CoreTests`: 309 comprobaciones, con ASan/UBSan) |
 | Plugin JUCE (procesador, render en segundo plano, arrastrar al DAW) | **Escrito, sin compilar todavía**: aquí no había JUCE ni red. Lo compila el CI de GitHub |
 | Interfaz (madera y metal de Vintage Maker) | **Escrita, sin compilar todavía.** `docs/preview.png` es una vista previa dibujada con las mismas medidas del código, no una captura del plugin |
 | Instalador | Script listo (Inno Setup); lo genera el CI |
@@ -55,7 +55,7 @@ Cada sección tiene su propia captura, su propio render y su propia escucha prev
 | Control | Valores | Efecto |
 |---|---|---|
 | Repeats | 2, 4, 8 | Número de repeticiones |
-| Rate | 1/16, 1/8 | Duración de cada repetición |
+| Rate | 1/4, 1/8, 1/16, 1/32 y sus tresillos (1/4T, 1/8T, 1/16T, 1/32T) | Duración de cada repetición. El tresillo dura 2/3 del valor recto. Los rectos están en la columna izquierda del selector y los tresillos en la derecha |
 | Gate | 25–100 % | Cuánto suena de cada paso (el resto es silencio) |
 | Fade | Off, Fade In, Fade Out | Las repeticiones suben o bajan de nivel |
 | Pan | 0–100 % | Las repeticiones se alternan izquierda/derecha |
