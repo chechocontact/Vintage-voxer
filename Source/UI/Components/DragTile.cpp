@@ -25,7 +25,7 @@ namespace vv::ui
 
     void DragTile::paint (juce::Graphics& g)
     {
-        const auto area = getLocalBounds().toFloat().reduced (1.0f, 2.0f).withTrimmedBottom (2.0f);
+        auto area = getLocalBounds().toFloat().reduced (1.0f, 2.0f).withTrimmedBottom (2.0f);
         const bool hot = ready && (isMouseOver() || pressed);
 
         // A recessed well with a lit edge when the clip can be dragged.
