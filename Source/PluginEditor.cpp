@@ -380,9 +380,12 @@ VintageVoxerEditor::VintageVoxerEditor (VintageVoxerAudioProcessor& p)
     addAndMakeVisible (*content);
 
     setResizable (true, false);
-    setResizeLimits (vv::ui::designWidth / 2, vv::ui::designHeight / 2, vv::ui::designWidth * 2, vv::ui::designHeight * 2);
+    // Opens at 62 % of the design space (about 843 x 476); the user can still resize.
+    constexpr double initialScale = 0.62;
+    setResizeLimits ((int) (vv::ui::designWidth * 0.45), (int) (vv::ui::designHeight * 0.45),
+                     vv::ui::designWidth * 2, vv::ui::designHeight * 2);
     getConstrainer()->setFixedAspectRatio ((double) vv::ui::designWidth / (double) vv::ui::designHeight);
-    setSize (vv::ui::designWidth, vv::ui::designHeight);
+    setSize ((int) (vv::ui::designWidth * initialScale), (int) (vv::ui::designHeight * initialScale));
 
     startTimerHz (30);
 }
